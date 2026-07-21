@@ -110,35 +110,53 @@ jobs:
       ####################################################
       # Get Package Artifacts
       ####################################################
-      - name: Get Package Artifacts
-        shell: bash
-        run: |
- 
-          echo "===================================="
-          echo "Fetching Package Artifacts"
-          echo "===================================="
- 
-          RESPONSE=$(curl -s \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Accept: application/json" \
-            "${{ secrets.BASE_URL }}/api/v1/IntegrationPackages('${PACKAGE_ID}')/IntegrationDesigntimeArtifacts")
- 
-          echo "$RESPONSE"
- 
-          echo "$RESPONSE" > temp/artifacts.json
- 
+       - name: Get Package Artifacts
+  shell: bash
+  run: |
+    HTTP_CODE=$(curl -s \
+      -o temp/artifacts.json \
+      -w "%{http_code}" \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Accept: application/json" \
+      "${{ secrets.BASE_URL }}/api/v1/IntegrationPackages('${PACKAGE_ID}')/IntegrationDesigntimeArtifacts")
+
+    echo "HTTP Status: $HTTP_CODE"
+
+    cat temp/artifacts.json
+
+    if [ "$HTTP_CODE" != "200" ]; then
+      echo "Failed to fetch artifacts"
+      exit 1
+    fi
       ####################################################
       # Extract Artifacts
       ####################################################
-      - name: Extract Artifacts
-        shell: bash
-        run: |
- 
-          echo "===================================="
-          echo "Artifacts Found"
-          echo "===================================="
- 
-          jq -r '.d.results[] | "\(.Id) | Version : \(.Version)"' temp/artifacts.json
+     - name: Extract Artifacts
+  shell: bash
+  run: |
+    echo "===================================="
+    echo "Artifacts Found"
+    echo "===================================="
+
+    echo "===== File Content ====="
+    cat temp/artifacts.json
+    echo
+    echo "========================"
+
+    # Check if file contains valid JSON
+    if ! jq empty temp/artifacts.json 2>/dev/null; then
+      echo "ERROR: temp/artifacts.json is not valid JSON"
+      exit 1
+    fi
+
+    # Check if SAP returned expected structure
+    if jq -e '.d.results' temp/artifacts.json >/dev/null 2>&1; then
+      jq -r '.d.results[] | "\(.Id) | Version : \(.Version)"' temp/artifacts.json
+    else
+      echo "ERROR: Response does not contain .d.results"
+      jq . temp/artifacts.json
+      exit 1
+    fi
  
       ####################################################
       # Delta Sync Download
