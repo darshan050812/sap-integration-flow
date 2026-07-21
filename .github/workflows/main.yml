@@ -123,40 +123,34 @@ jobs:
       ####################################################
 
       - name: Generate OAuth Token
-
-        env:
-
-          TOKEN_URL: ${{ secrets.TOKEN_URL }}
-
-          CLIENT_ID: ${{ secrets.CLIENT_ID }}
-
-          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-
         shell: bash
-
+        env:
+          TOKEN_URL: ${{ secrets.TOKEN_URL }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
         run: |
- 
+          set -e
+
+          echo "Generating OAuth Token..."
+
           RESPONSE=$(curl -s -X POST "$TOKEN_URL" \
-
             -u "$CLIENT_ID:$CLIENT_SECRET" \
+           -H "Content-Type: application/x-www-form-urlencoded" \
+       -d "grant_type=client_credentials")
 
-            -H "Content-Type: application/x-www-form-urlencoded" \
+          echo "Response:"
+          echo "$RESPONSE"
 
-            -d "grant_type=client_credentials")
- 
           TOKEN=$(echo "$RESPONSE" | jq -r '.access_token')
- 
+
           if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
- 
             echo "OAuth Token Generation Failed"
- 
-            echo "$RESPONSE"
- 
             exit 1
- 
           fi
- 
-          echo "TOKEN=$TOKEN" >> $GITHUB_ENV
+
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+          echo "OAuth Token Generated Successfully"
  
       ####################################################
 
