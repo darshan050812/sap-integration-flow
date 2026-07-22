@@ -16,7 +16,7 @@ on:
 
         required: false
 
-        default: "cicdpipeline"
+        default: "Yashwanth"
 
         type: string
  
@@ -32,7 +32,7 @@ jobs:
  
     env:
 
-      PACKAGE_ID: ${{ github.event.inputs.packageId || 'cicdpipeline' }}
+      PACKAGE_ID: ${{ github.event.inputs.packageId || 'Yashwanth' }}
  
     steps:
  
