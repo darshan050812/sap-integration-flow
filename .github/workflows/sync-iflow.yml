@@ -16,7 +16,7 @@ on:
 
         required: false
 
-        default: "Yashwanth"
+        default: "Adapters"
 
         type: string
  
@@ -32,7 +32,7 @@ jobs:
  
     env:
 
-      PACKAGE_ID: ${{ github.event.inputs.packageId || 'Yashwanth' }}
+      PACKAGE_ID: ${{ github.event.inputs.packageId || 'Adapters' }}
  
     steps:
  
