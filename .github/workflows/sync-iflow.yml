@@ -122,8 +122,9 @@ jobs:
 
       ####################################################
 
-        - name: Generate OAuth Token
-        run: |
+       - name: Generate OAuth Token
+              
+         run: |
           RESPONSE=$(curl -s -X POST "$TOKEN_URL" \
             -u "$CLIENT_ID:$CLIENT_SECRET" \
             -H "Content-Type: application/x-www-form-urlencoded" \
